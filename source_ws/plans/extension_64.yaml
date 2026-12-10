@@ -1,0 +1,15 @@
+experiment: filibuster_extension_64
+split: main
+seeds: [42, 43, 44, 45, 46]
+sample_limit: 20
+debate: {max_rounds: 64, checkpoints: [0, 1, 2, 4, 8, 16, 32, 64]}
+analysis:
+  rounds: [0, 1, 2, 4, 8, 16, 32, 64]
+  primary_rounds: [32, 64]
+stages:
+  - name: long_information
+    priority: 0
+    datasets: [proofwriter, hiddenbench]
+  - name: long_other_domains
+    priority: 10
+    datasets: [simpleqa, math500, musique]

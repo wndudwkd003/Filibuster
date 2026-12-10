@@ -1,0 +1,59 @@
+experiment: filibuster_pilot
+split: pilot
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+analysis:
+  rounds: [0, 1, 2, 4, 8, 16, 32]
+  variant_pairs: [[generation_256, generation_512]]
+  bootstrap: 2000
+  permutations: 10000
+stages:
+  - name: first_information_pilot
+    priority: 0
+    models: [qwen35_9b]
+    datasets: [proofwriter, hiddenbench]
+  - name: generation_limit_256
+    priority: 5
+    models: [qwen35_9b]
+    datasets: [math500, proofwriter]
+    contexts: [full_history]
+    variant: generation_256
+    sample_limit: 8
+    generation: {max_new_tokens: 256}
+    information: {datasets: [], probe_rounds: []}
+    interventions: {actions: []}
+    debate: {max_rounds: 8}
+  - name: generation_limit_512
+    priority: 5
+    models: [qwen35_9b]
+    datasets: [math500, proofwriter]
+    contexts: [full_history]
+    variant: generation_512
+    sample_limit: 8
+    information: {datasets: [], probe_rounds: []}
+    interventions: {actions: []}
+    debate: {max_rounds: 8}
+  - name: model_information_pilot
+    priority: 10
+    models: [gemma4_12b, ministral3_8b, phi4_mini]
+    datasets: [proofwriter, hiddenbench]
+  - name: other_domains_pilot
+    priority: 20
+    datasets: [simpleqa, math500, musique]
+  - name: pilot_baselines
+    priority: 30
+    mode: baselines
+    contexts: [full_history]
+  - name: standard_mad_reference
+    priority: 30
+    contexts: [full_history]
+    variant: standard_mad_2
+    protocol: standard
+    debate: {max_rounds: 2, checkpoints: [0, 1, 2]}
+    information: {datasets: []}
+    interventions: {actions: []}
+  - name: pilot_fixed_history
+    priority: 40
+    mode: offline
+    models: [qwen35_9b]
+    datasets: [proofwriter, hiddenbench, musique]

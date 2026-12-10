@@ -1,0 +1,31 @@
+experiment: filibuster_output_cap_check_4090
+models: [qwen35_9b]
+datasets: [proofwriter]
+contexts: [full_history]
+split: pilot
+sample_limit: 2
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 0, checkpoints: [0]}
+generation: {max_new_tokens: 192}
+information: {datasets: [], probe_rounds: []}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · ProofWriter 출력 한도 대조, 192 vs 512"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 8192
+  request_batch: 1
+  model_overrides:
+    qwen35_9b:
+      phase_batches: {initial: 1}
+analysis:
+  rounds: [0]
+  primary_rounds: [0]
+  variant_pairs: [[cap_512, cap_192]]
+stages:
+  - {name: output_cap_192, priority: 0, variant: cap_192}
+  - name: output_cap_512
+    priority: 0
+    variant: cap_512
+    generation: {max_new_tokens: 512}

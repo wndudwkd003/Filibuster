@@ -1,0 +1,39 @@
+experiment: filibuster_long_main
+split: main
+contexts: [full_history, sliding_window, recursive_summary, extractive_compression, retrieval_memory]
+seeds: [42, 43, 44]
+debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+generation: {response_profile: compact, max_new_tokens: 1024, thinking: false}
+context_settings: {budget: 8192, summary_update_interval: 4}
+information: {probe_rounds: [4, 8, 16, 32], probe_max_tokens: 512}
+interventions: {rounds: [4, 8, 16, 32]}
+analysis: {primary_rounds: [4, 8, 16, 32], mixed_effects: true, standard_mad_variant: standard_mad_4, standard_mad_round: 4}
+resources: {available_gpus: [2, 3]}
+stages:
+  - {name: proof_info, datasets: [proofwriter], priority: 0}
+  - {name: distributed_full, datasets: [hiddenbench], split: full, priority: 10}
+  - {name: mathematics_full, datasets: [math500], split: full, priority: 10}
+  - {name: factual_and_multihop, datasets: [simpleqa, musique], priority: 10}
+  - {name: baseline_main, mode: baselines, contexts: [full_history], datasets: [proofwriter, simpleqa, musique], priority: 20}
+  - {name: baseline_full, mode: baselines, contexts: [full_history], datasets: [hiddenbench, math500], split: full, priority: 20}
+  - {name: fixed_main, mode: offline, datasets: [proofwriter, musique], priority: 30}
+  - {name: fixed_hiddenbench, mode: offline, datasets: [hiddenbench], split: full, priority: 30}
+  - name: standard_mad_main
+    priority: 20
+    datasets: [proofwriter, simpleqa, musique]
+    protocol: standard
+    variant: standard_mad_4
+    contexts: [full_history]
+    debate: {max_rounds: 4, checkpoints: [0, 1, 2, 4]}
+    information: {datasets: []}
+    interventions: {actions: []}
+  - name: standard_mad_full
+    priority: 20
+    datasets: [hiddenbench, math500]
+    split: full
+    protocol: standard
+    variant: standard_mad_4
+    contexts: [full_history]
+    debate: {max_rounds: 4, checkpoints: [0, 1, 2, 4]}
+    information: {datasets: []}
+    interventions: {actions: []}

@@ -1,0 +1,20 @@
+# Runtime files and private local state
+**/.cache/
+**/cache/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+**/data/
+**/data_expanded/
+**/runs/
+backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.safetensors
+*.tar.gz
+*.zip
+.env
+.env.*

@@ -1,0 +1,9 @@
+experiment: filibuster_smoke
+seeds: [42]
+contexts: [full_history]
+debate: {max_rounds: 0, checkpoints: [0]}
+information: {datasets: [], probe_rounds: []}
+interventions: {actions: []}
+stages:
+  - name: model_environment
+    mode: smoke

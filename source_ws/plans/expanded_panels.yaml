@@ -1,0 +1,10 @@
+experiment: filibuster_expanded_panels
+sampling:
+  seed: 42
+  full_datasets: [hiddenbench, math500]
+  dataset_sizes:
+    hiddenbench: {pilot: 20, main: 45}
+    proofwriter: {pilot: 25, main: 300}
+    simpleqa: {pilot: 25, main: 200}
+    math500: {pilot: 25, main: 200}
+    musique: {pilot: 25, main: 200}

@@ -1,0 +1,37 @@
+experiment: filibuster_ablation
+split: pilot
+models: [qwen35_9b]
+datasets: [proofwriter, hiddenbench]
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+analysis:
+  model_pairs: [[ministral3_8b, ministral3_8b_bf16]]
+stages:
+  - {name: reference, priority: 0}
+  - {name: agents_2, priority: 10, variant: agents_2, debate: {num_agents: 2}}
+  - {name: agents_5, priority: 10, variant: agents_5, debate: {num_agents: 5}}
+  - name: context_16k
+    priority: 10
+    variant: context_16k
+    contexts: [sliding_window, recursive_summary]
+    context_settings: {budget: 16384}
+  - {name: thinking, priority: 10, variant: thinking, generation: {thinking: true}}
+  - {name: temperature, priority: 10, variant: temperature_04, generation: {temperature: 0.4}}
+  - {name: standard_prompt, priority: 10, variant: standard_prompt, protocol: standard}
+  - name: summary_update_4
+    priority: 10
+    variant: summary_update_4
+    contexts: [recursive_summary]
+    context_settings: {summary_update_interval: 4}
+  - name: replay_recency
+    priority: 20
+    variant: replay_recency
+    contexts: [sliding_window, recursive_summary]
+    interventions: {selection: recent}
+  - name: retrieval_memory
+    priority: 20
+    contexts: [retrieval_memory]
+  - name: native_precision
+    priority: 20
+    models: [ministral3_8b, ministral3_8b_bf16]
+    contexts: [full_history]

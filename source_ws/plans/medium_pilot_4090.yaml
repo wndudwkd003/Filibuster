@@ -1,0 +1,31 @@
+experiment: filibuster_medium_pilot_4090
+contexts: [full_history, sliding_window, recursive_summary]
+seeds: [42]
+debate: {max_rounds: 16, checkpoints: [0, 1, 2, 4, 8, 16]}
+generation: {response_profile: compact, structured_json: true, max_new_tokens: 512, thinking: false}
+context_settings: {budget: 8192, history_tokens: 1024, full_budget: 28672, summary_update_interval: 4}
+information: {probe_rounds: [4, 8, 16], probe_max_tokens: 512}
+interventions: {rounds: [4, 8, 16]}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · 네 모델과 다섯 데이터셋의 R16 예비 실험"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 32768
+  request_batch: 1
+  model_overrides:
+    gemma4_12b: {quantization: nf4}
+analysis: {primary_rounds: [4, 8, 16], standard_mad_variant: standard_mad_4, standard_mad_round: 4}
+stages:
+  - {name: proof_and_distributed, datasets: [proofwriter, hiddenbench], priority: 0}
+  - {name: remaining_domains, datasets: [simpleqa, math500, musique], priority: 10}
+  - name: standard_mad
+    priority: 20
+    protocol: standard
+    variant: standard_mad_4
+    contexts: [full_history]
+    debate: {max_rounds: 4, checkpoints: [0, 1, 2, 4]}
+    information: {datasets: []}
+    interventions: {actions: []}
+  - {name: baselines, mode: baselines, contexts: [full_history], priority: 20}
+  - {name: fixed_history, mode: offline, datasets: [proofwriter, hiddenbench, musique], priority: 30}

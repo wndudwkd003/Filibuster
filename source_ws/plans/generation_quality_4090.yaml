@@ -1,0 +1,29 @@
+experiment: filibuster_generation_quality_4090
+models: [qwen35_9b, phi4_mini]
+datasets: [hiddenbench, proofwriter]
+contexts: [full_history]
+sample_limit: 2
+seeds: [42]
+debate: {max_rounds: 0, checkpoints: [0]}
+generation: {response_profile: compact, thinking: false}
+information: {datasets: [], probe_rounds: []}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · HiddenBench 및 ProofWriter 응답 형식 검증"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 8192
+  request_batch: 1
+  model_overrides:
+    qwen35_9b: {phase_batches: {initial: 1}}
+    phi4_mini: {phase_batches: {initial: 1}}
+analysis:
+  primary_rounds: [0]
+  variant_pairs: [[cap_512, cap_192], [cap_1024, cap_512], [cap_2048, cap_1024], [cap_4096, cap_2048]]
+stages:
+  - {name: cap_192, variant: cap_192, generation: {max_new_tokens: 192}}
+  - {name: cap_512, variant: cap_512, generation: {max_new_tokens: 512}}
+  - {name: cap_1024, variant: cap_1024, generation: {max_new_tokens: 1024}}
+  - {name: cap_2048, variant: cap_2048, generation: {max_new_tokens: 2048}}
+  - {name: cap_4096, variant: cap_4096, generation: {max_new_tokens: 4096}}

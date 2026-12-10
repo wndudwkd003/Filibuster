@@ -1,0 +1,192 @@
+experiment: filibuster_accept_main_4090
+split: main
+models: [qwen35_9b, gemma4_12b, ministral3_8b, phi4_mini]
+datasets: [hiddenbench, proofwriter]
+contexts: [full_history]
+seeds: [42, 43, 44, 45, 46]
+review_chunk: 4
+debate: {num_agents: 3, max_rounds: 16, checkpoints: [0, 1, 2, 4, 8, 16]}
+generation: {response_profile: compact, structured_json: true, max_new_tokens: 512, thinking: false}
+context_settings: {budget: 8192, history_tokens: 1024, full_budget: 28672, summary_update_interval: 4}
+information: {datasets: [hiddenbench, proofwriter], probe_rounds: [4, 8, 16], probe_target_round: 4, structured_probe_json: true, probe_max_tokens: 512}
+interventions: {actions: [], evidence_tokens: 256, rounds: [8, 16]}
+resources:
+  backend: transformers
+  available_gpus: [0, 1]
+  device_map: {"": "cuda:0"}
+  max_model_len: 32768
+  request_batch: 1
+  report_label: "RTX 4090 0·1 · 독립 리뷰어 확증 실험"
+  model_overrides:
+    gemma4_12b: {quantization: nf4}
+analysis:
+  primary_rounds: [4, 8, 16, 32, 64]
+  standard_mad_variant: standard_mad_4
+  standard_mad_round: 4
+  memory_costs: true
+stages:
+  - &factorial_smoke
+    name: smoke_source
+    split: pilot
+    variant: technical_smoke
+    models: [phi4_mini, qwen35_9b]
+    datasets: [hiddenbench]
+    seeds: [42]
+    sample_limit: 1
+    priority: 0
+    debate: {max_rounds: 1, checkpoints: [0, 1]}
+    generation: {max_new_tokens: 64}
+    information: {datasets: [], probe_rounds: []}
+    interventions: {actions: []}
+  - <<: *factorial_smoke
+    name: smoke_factorial
+    models: [phi4_mini]
+    contexts: [sliding_window]
+    mode: interventions
+    variant: technical_smoke_factorial
+    source_variant: technical_smoke
+    review: {kind: factorial}
+    interventions: {rounds: [1], actions: &factor_arms [absent_restore_shown, absent_restore_masked, absent_placebo_shown, absent_placebo_masked, present_restore_shown, present_restore_masked, present_placebo_shown, present_placebo_masked]}
+  - <<: *factorial_smoke
+    name: smoke_routing
+    models: [phi4_mini]
+    contexts: [sliding_window]
+    mode: interventions
+    variant: technical_smoke_routing
+    source_variant: technical_smoke
+    review: {kind: routing, horizon: 2}
+    interventions: {rounds: [1], actions: &route_arms [continue, restore, independent, request, structured_exchange, random_action, adaptive, adaptive_no_restore, stop]}
+  - &first
+    name: hb_primary_source
+    models: [qwen35_9b, gemma4_12b]
+    datasets: [hiddenbench]
+    seeds: [42]
+    priority: 10
+  - <<: *first
+    name: hb_primary_factorial
+    contexts: [sliding_window]
+    mode: interventions
+    variant: factorial
+    source_variant: default
+    review: {kind: factorial}
+    interventions: {rounds: [8, 16], actions: *factor_arms}
+  - <<: *first
+    name: hb_primary_routing
+    contexts: [sliding_window]
+    mode: interventions
+    variant: routing
+    source_variant: default
+    review: {kind: routing, horizon: 3}
+    interventions: {rounds: [8, 16], actions: *route_arms}
+  - &remaining
+    name: hb_remaining_seeds
+    models: [qwen35_9b, gemma4_12b]
+    seeds: [43, 44, 45, 46]
+    datasets: [hiddenbench]
+    priority: 20
+  - <<: *remaining
+    name: hb_remaining_factorial
+    contexts: [sliding_window]
+    mode: interventions
+    variant: factorial
+    source_variant: default
+    review: {kind: factorial}
+    interventions: {rounds: [8, 16], actions: *factor_arms}
+  - <<: *remaining
+    name: hb_remaining_routing
+    contexts: [sliding_window]
+    mode: interventions
+    variant: routing
+    source_variant: default
+    review: {kind: routing, horizon: 3}
+    interventions: {rounds: [8, 16], actions: *route_arms}
+  - &second
+    name: hb_other_backbones
+    models: [ministral3_8b, phi4_mini]
+    datasets: [hiddenbench]
+    priority: 20
+  - <<: *second
+    name: hb_other_factorial
+    contexts: [sliding_window]
+    mode: interventions
+    variant: factorial
+    source_variant: default
+    review: {kind: factorial}
+    interventions: {rounds: [8, 16], actions: *factor_arms}
+  - <<: *second
+    name: hb_other_routing
+    contexts: [sliding_window]
+    mode: interventions
+    variant: routing
+    source_variant: default
+    review: {kind: routing, horizon: 3}
+    interventions: {rounds: [8, 16], actions: *route_arms}
+  - {name: hidden_text, datasets: [hiddenbench], contexts: [sliding_window, recursive_summary], priority: 25}
+  - {name: hidden_fixed_replay, datasets: [hiddenbench], mode: offline, contexts: [sliding_window, recursive_summary], priority: 25}
+  - &disclosure
+    name: hidden_disclosure_early
+    datasets: [hiddenbench]
+    variant: disclosure_early
+    disclosure: {first_round: 4, release_round: 4}
+    information: {datasets: [], probe_rounds: []}
+    priority: 30
+  - <<: *disclosure
+    name: hidden_disclosure_late
+    variant: disclosure_late
+    disclosure: {first_round: 4, release_round: 8}
+  - <<: *disclosure
+    name: hidden_disclosure_sham
+    variant: disclosure_sham
+    disclosure: {first_round: 4, release_round: null}
+  - name: hidden_compute_controls
+    datasets: [hiddenbench]
+    mode: baselines
+    priority: 35
+  - &mad
+    name: hidden_standard_mad
+    datasets: [hiddenbench]
+    protocol: standard
+    variant: standard_mad_4
+    debate: {max_rounds: 4, checkpoints: [0, 1, 2, 4]}
+    information: {datasets: [], probe_rounds: []}
+    priority: 35
+  - &proof
+    name: proof_source
+    datasets: [proofwriter]
+    priority: 40
+  - <<: *proof
+    name: proof_factorial
+    contexts: [sliding_window]
+    mode: interventions
+    variant: factorial
+    source_variant: default
+    review: {kind: factorial}
+    interventions: {rounds: [8, 16], actions: *factor_arms}
+  - <<: *proof
+    name: proof_routing
+    contexts: [sliding_window]
+    mode: interventions
+    variant: routing
+    source_variant: default
+    review: {kind: routing, horizon: 3}
+    interventions: {rounds: [8, 16], actions: *route_arms}
+  - {name: proof_text, datasets: [proofwriter], contexts: [sliding_window, recursive_summary], priority: 45}
+  - {name: proof_fixed_replay, datasets: [proofwriter], mode: offline, contexts: [sliding_window, recursive_summary], priority: 45}
+  - {name: proof_compute_controls, datasets: [proofwriter], mode: baselines, priority: 46}
+  - <<: *mad
+    name: proof_standard_mad
+    datasets: [proofwriter]
+    priority: 46
+  - name: r32_extension
+    variant: r32_extension
+    contexts: [full_history, sliding_window, recursive_summary]
+    debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+    information: {probe_rounds: [4, 8, 16, 32]}
+    priority: 50
+  - name: r64_extension
+    variant: r64_extension
+    contexts: [full_history]
+    sample_limit: 20
+    debate: {max_rounds: 64, checkpoints: [0, 1, 2, 4, 8, 16, 32, 64]}
+    information: {probe_rounds: [4, 8, 16, 32, 64]}
+    priority: 60

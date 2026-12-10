@@ -1,0 +1,26 @@
+experiment: filibuster_verifier_ablation
+models: [qwen35_9b]
+datasets: [proofwriter, hiddenbench, musique]
+contexts: [full_history, recursive_summary]
+interventions: {actions: []}
+debate: {max_rounds: 8, checkpoints: [0, 1, 2, 4, 8]}
+information: {probe_rounds: [4, 8]}
+stages:
+  - name: fixed_source_and_symbolic_verifier
+    priority: 0
+    contexts: [full_history]
+  - name: exact_fixed_history
+    mode: offline
+    priority: 10
+  - name: nli_fixed_history
+    mode: offline
+    priority: 20
+    variant: nli
+    source_variant: default
+    information:
+      nli:
+        model_id: cross-encoder/nli-deberta-v3-base
+        revision: 6c749ce3425cd33b46d187e45b92bbf96ee12ec7
+        threshold: 0.90
+        batch_size: 64
+        device: cpu

@@ -1,0 +1,39 @@
+experiment: filibuster_long_extensions
+split: main
+contexts: [full_history, sliding_window, recursive_summary, retrieval_memory, extractive_compression]
+sample_limit: 20
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 64, checkpoints: [0, 1, 2, 4, 8, 16, 32, 64]}
+generation: {response_profile: compact, max_new_tokens: 1024, thinking: false}
+context_settings: {budget: 8192, summary_update_interval: 4}
+information: {probe_rounds: [16, 32, 64, 128], probe_max_tokens: 512}
+interventions: {rounds: [16, 32, 64, 128]}
+analysis:
+  primary_rounds: [16, 32, 64, 128]
+  variant_pairs: [[r64_agents5, default], [r128_agents5, r128]]
+resources: {available_gpus: [2, 3]}
+stages:
+  - {name: r64_main, datasets: [simpleqa, proofwriter, musique], priority: 0}
+  - {name: r64_full, datasets: [hiddenbench, math500], split: full, priority: 0}
+  - &r64_agents5
+    name: r64_agents5_proofwriter
+    priority: 10
+    datasets: [proofwriter]
+    variant: r64_agents5
+    debate: {num_agents: 5}
+  - <<: *r64_agents5
+    name: r64_agents5_hiddenbench
+    datasets: [hiddenbench]
+    split: full
+  - &r128_memory
+    name: r128_memory
+    priority: 10
+    datasets: [proofwriter]
+    contexts: [sliding_window, recursive_summary, retrieval_memory]
+    variant: r128
+    sample_limit: 6
+    debate: {max_rounds: 128, checkpoints: [0, 1, 2, 4, 8, 16, 32, 64, 128]}
+  - <<: *r128_memory
+    name: r128_agents5
+    variant: r128_agents5
+    debate: {num_agents: 5, max_rounds: 128, checkpoints: [0, 1, 2, 4, 8, 16, 32, 64, 128]}

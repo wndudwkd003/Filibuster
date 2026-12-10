@@ -1,0 +1,18 @@
+experiment: filibuster_generation_structured_4090
+contexts: [full_history]
+sample_limit: 2
+seeds: [42]
+debate: {max_rounds: 0, checkpoints: [0]}
+generation: {response_profile: compact, structured_json: true, max_new_tokens: 512, thinking: false}
+information: {datasets: [], probe_rounds: []}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · 스키마 제한 응답 및 원문 인용 검증"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 16384
+  request_batch: 1
+  model_overrides:
+    gemma4_12b: {quantization: nf4}
+analysis: {primary_rounds: [0]}

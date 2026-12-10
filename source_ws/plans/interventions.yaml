@@ -1,0 +1,16 @@
+experiment: filibuster_interventions
+split: pilot
+models: [qwen35_9b]
+datasets: [proofwriter, hiddenbench]
+seeds: [42, 43, 44, 45, 46]
+interventions:
+  rounds: [4, 8, 16, 32]
+  actions: [continue, practical_replay, independent, explore, placebo_replay, oracle_replay]
+stages:
+  - name: source_trajectories
+    priority: 0
+    interventions: {actions: []}
+  - name: matched_state_forks
+    priority: 10
+    mode: interventions
+    source_context: same

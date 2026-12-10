@@ -1,0 +1,25 @@
+experiment: filibuster_lora_citation_check_4090
+models: [phi4_mini, qwen35_9b]
+datasets: [proofwriter]
+contexts: [sliding_window]
+sample_limit: 1
+seeds: [42]
+debate: {max_rounds: 2, checkpoints: [0, 1, 2]}
+generation: {response_profile: compact, max_new_tokens: 512, thinking: false}
+context_settings: {budget: 1024}
+information: {datasets: [], probe_rounds: []}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · 문항/에이전트별 테스트 시 LoRA 갱신 검증"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 4096
+  request_batch: 1
+analysis:
+  primary_rounds: [2]
+  variant_pairs: [[raw_ttt, frozen], [selective_ttt, frozen], [selective_ttt, raw_ttt]]
+stages:
+  - name: selective_ttt
+    variant: selective_ttt
+    adaptation: {method: lora_ttt, training_data: selective, rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.0001, update_interval: 1, gradient_steps: 3, train_tokens: 192}

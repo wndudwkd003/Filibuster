@@ -1,0 +1,6 @@
+model,persistent_slots,total_slots
+all,422,900
+gemma4_12b,111,225
+ministral3_8b,39,225
+phi4_mini,171,225
+qwen35_9b,101,225

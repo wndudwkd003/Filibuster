@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filibuster-debate"
+version = "0.1.0"
+description = "Long-horizon debate and paired intervention experiments"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "PyYAML>=6.0.2,<7",
+    "math-verify[antlr4_13_2]==0.9.0",
+]
+
+[project.optional-dependencies]
+gpu = ["vllm==0.34.0"]
+transformers = ["torch", "transformers>=5.16.1,<5.23", "accelerate"]
+structured = ["lm-format-enforcer==0.11.3"]
+adaptation = ["peft==0.19.1", "bitsandbytes>=0.48,<0.50", "accelerate", "safetensors"]
+analysis = [
+    "numpy>=2,<3",
+    "scipy>=1.14,<2",
+    "pandas>=2.2,<4",
+    "pyarrow>=18",
+    "matplotlib>=3.9,<4",
+    "statsmodels>=0.14.4,<1",
+]
+compression = ["llmlingua==0.2.2", "accelerate"]
+
+[tool.setuptools]
+packages = ["filibuster"]

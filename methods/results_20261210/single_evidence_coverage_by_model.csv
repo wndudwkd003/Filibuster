@@ -1,0 +1,9 @@
+model,round,observed,matched,format_ok,expected,match_rate
+gemma4_12b,4,225,225,224,225,1.0
+gemma4_12b,16,225,225,225,225,1.0
+ministral3_8b,4,225,225,188,225,1.0
+ministral3_8b,16,225,225,191,225,1.0
+phi4_mini,4,225,225,205,225,1.0
+phi4_mini,16,225,225,205,225,1.0
+qwen35_9b,4,225,225,211,225,1.0
+qwen35_9b,16,225,225,211,225,1.0

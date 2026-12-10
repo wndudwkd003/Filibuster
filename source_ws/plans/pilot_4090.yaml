@@ -1,0 +1,37 @@
+experiment: filibuster_pilot_4090
+models: [phi4_mini, qwen35_9b]
+datasets: [proofwriter, hiddenbench]
+split: pilot
+sample_limit: 2
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 2, checkpoints: [0, 1, 2]}
+generation: {max_new_tokens: 192}
+context_settings: {budget: 1024, summary_max_tokens: 256}
+information: {probe_rounds: [2], probe_max_tokens: 192}
+interventions: {rounds: [2]}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · 소규모 검증 Pilot (두 모델, 도메인별 두 문항)"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 8192
+  request_batch: 1
+  phase_batches:
+    initial: 1
+    debate_bounded: 1
+    summary: 1
+    probe: 1
+    interventions_bounded: 1
+    baselines: 1
+  model_overrides:
+    qwen35_9b:
+      phase_batches: {initial: 1, debate_bounded: 1}
+    phi4_mini:
+      phase_batches: {initial: 1, debate_bounded: 1, probe: 1, baselines: 1}
+analysis:
+  rounds: [0, 1, 2]
+  primary_rounds: [1, 2]
+stages:
+  - {name: local_debate_and_forks, priority: 0}
+  - {name: local_baselines, priority: 10, mode: baselines, contexts: [full_history]}
+  - {name: local_offline_replay, priority: 20, mode: offline}

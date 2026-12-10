@@ -1,0 +1,39 @@
+{
+  "request_batch": 256,
+  "max_num_seqs": 256,
+  "max_num_batched_tokens": 32768,
+  "phase_batches": {
+    "initial": 256,
+    "debate_bounded": 128,
+    "debate_full": 32,
+    "debate_full_64": 16,
+    "summary": 128,
+    "probe": 64,
+    "probe_full": 24,
+    "probe_full_64": 12,
+    "interventions_bounded": 96,
+    "interventions_full": 32,
+    "interventions_full_64": 16,
+    "baselines": 256
+  },
+  "model_overrides": {
+    "qwen35_9b": {
+      "phase_batches": {"initial": 384, "debate_bounded": 192}
+    },
+    "gemma4_12b": {
+      "max_num_seqs": 192,
+      "phase_batches": {"initial": 192, "debate_bounded": 96, "debate_full": 24, "debate_full_64": 12,
+                        "probe": 48, "interventions_full": 24, "interventions_full_64": 12}
+    },
+    "ministral3_8b": {
+      "phase_batches": {"initial": 384, "debate_bounded": 192, "debate_full": 48, "debate_full_64": 24}
+    },
+    "ministral3_8b_bf16": {
+      "phase_batches": {"initial": 256, "debate_bounded": 128}
+    },
+    "phi4_mini": {
+      "phase_batches": {"initial": 384, "debate_bounded": 192, "debate_full": 48, "debate_full_64": 24,
+                        "baselines": 384}
+    }
+  }
+}

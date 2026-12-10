@@ -1,0 +1,75 @@
+experiment: filibuster_parametric_memory_phi_4090
+split: main
+record_memory_costs: true
+models: [phi4_mini]
+datasets: [proofwriter, hiddenbench]
+contexts: [sliding_window, adapter_only]
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+generation: {response_profile: compact, structured_json: true, max_new_tokens: 512, thinking: false}
+context_settings: {budget: 8192, history_tokens: 1024, full_budget: 28672, summary_update_interval: 4}
+information: {probe_rounds: [4, 8, 16, 32], probe_target_round: 4, probe_max_tokens: 512, structured_probe_json: true}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  available_gpus: [3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 32768
+  request_batch: 1
+  report_label: "RTX 4090 · Phi-4-mini 문항별 파라미터 메모리"
+analysis:
+  primary_rounds: [4, 8, 16, 32]
+  memory_costs: true
+  memory_cost_reference_contexts: [sliding_window, recursive_summary, llmlingua2]
+  variant_pairs:
+    - [lora_raw, default]
+    - [generative_raw, default]
+    - [state_aligned_raw, default]
+    - [state_aligned_raw, lora_raw]
+    - [generative_raw, lora_raw]
+    - [lora_selective, lora_raw]
+    - [generative_selective, generative_raw]
+    - [state_aligned_selective, state_aligned_raw]
+stages:
+  - {name: full_history, contexts: [full_history], priority: 0}
+  - {name: text_and_frozen, contexts: [sliding_window, recursive_summary, llmlingua2, retrieval_memory, adapter_only], priority: 10}
+  - {name: fixed_text_and_frozen, mode: offline, contexts: [full_history, sliding_window, recursive_summary, llmlingua2, retrieval_memory, adapter_only], priority: 20}
+  - &lora_raw
+    name: lora_raw
+    variant: lora_raw
+    priority: 30
+    adaptation: &lora
+      {method: lora_ttt, training_data: raw, update_interval: 4, train_tokens: 256, rank: 8, alpha: 16, gradient_steps: 3}
+  - &generative_raw
+    name: generative_raw
+    variant: generative_raw
+    priority: 30
+    adaptation: &generative
+      {method: generative_adapter, training_data: raw, update_interval: 4, train_tokens: 256, weights: runs/parametric_memory_weights/phi4_mini-generative.safetensors}
+  - &state_aligned_raw
+    name: state_aligned_raw
+    variant: state_aligned_raw
+    priority: 30
+    adaptation: &state_aligned
+      {method: state_aligned, training_data: raw, update_interval: 4, train_tokens: 256, weights: runs/parametric_memory_weights/phi4_mini-state-aligned.safetensors}
+  - &lora_selective
+    name: lora_selective
+    variant: lora_selective
+    priority: 40
+    adaptation: {<<: *lora, training_data: selective, max_claims: 8}
+  - &generative_selective
+    name: generative_selective
+    variant: generative_selective
+    priority: 40
+    adaptation: {<<: *generative, training_data: selective, max_claims: 8}
+  - &state_aligned_selective
+    name: state_aligned_selective
+    variant: state_aligned_selective
+    priority: 40
+    adaptation: {<<: *state_aligned, training_data: selective, max_claims: 8}
+  - {<<: *lora_raw, name: fixed_lora_raw, mode: offline, source_variant: default, priority: 30}
+  - {<<: *generative_raw, name: fixed_generative_raw, mode: offline, source_variant: default, priority: 30}
+  - {<<: *state_aligned_raw, name: fixed_state_aligned_raw, mode: offline, source_variant: default, priority: 30}
+  - {<<: *lora_selective, name: fixed_lora_selective, mode: offline, source_variant: default, priority: 40}
+  - {<<: *generative_selective, name: fixed_generative_selective, mode: offline, source_variant: default, priority: 40}
+  - {<<: *state_aligned_selective, name: fixed_state_aligned_selective, mode: offline, source_variant: default, priority: 40}

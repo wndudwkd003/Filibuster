@@ -1,0 +1,12 @@
+experiment: filibuster_llmlingua
+split: pilot
+models: [qwen35_9b]
+datasets: [proofwriter, hiddenbench]
+seeds: [42, 43, 44, 45, 46]
+contexts: [full_history, sliding_window, extractive_compression]
+stages:
+  - name: compression_online
+    priority: 0
+  - name: compression_offline
+    priority: 10
+    mode: offline

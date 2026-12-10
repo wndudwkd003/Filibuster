@@ -1,0 +1,33 @@
+experiment: filibuster_main
+split: main
+seeds: [42, 43, 44, 45, 46]
+debate: {max_rounds: 32, checkpoints: [0, 1, 2, 4, 8, 16, 32]}
+analysis:
+  rounds: [0, 1, 2, 4, 8, 16, 32]
+  primary_rounds: [4, 8, 16, 32]
+  bootstrap: 2000
+  permutations: 10000
+  mixed_effects: true
+stages:
+  - name: information_domains
+    priority: 0
+    datasets: [proofwriter, hiddenbench]
+  - name: other_domains
+    priority: 10
+    datasets: [simpleqa, math500, musique]
+  - name: main_baselines
+    priority: 20
+    mode: baselines
+    contexts: [full_history]
+  - name: standard_mad_reference
+    priority: 20
+    contexts: [full_history]
+    variant: standard_mad_2
+    protocol: standard
+    debate: {max_rounds: 2, checkpoints: [0, 1, 2]}
+    information: {datasets: []}
+    interventions: {actions: []}
+  - name: main_fixed_history
+    priority: 30
+    mode: offline
+    datasets: [proofwriter, hiddenbench, musique]

@@ -1,0 +1,34 @@
+{
+  "time_kst": "2026-12-10T22:58:45+09:00",
+  "full_history": {
+    "complete": 20
+  },
+  "disclosure": {
+    "complete": 36
+  },
+  "routing_factorial_snapshot": "2026-12-09 11:43 KST",
+  "statistical_note": "Item-weighted post-hoc bootstrap and two-sided sign-flip; reported raw p values.",
+  "single_evidence": {
+    "expected_slots_per_round": 900,
+    "format_rate": 0.9308333333333333,
+    "jobs_complete": 20,
+    "jobs_total": 20,
+    "matched_slots": 1800,
+    "observed_slots": 1800,
+    "persistent_states": 844,
+    "primary_correction_ready": true,
+    "primary_family": [
+      "persistent_R16",
+      "persistent_age_interaction_R16_minus_R4"
+    ],
+    "quality_gate_passed": true,
+    "split": "main"
+  },
+  "tta_smoke": {
+    "complete": 2
+  },
+  "tta_main": {
+    "pending": 6,
+    "running": 4
+  }
+}

@@ -1,0 +1,19 @@
+experiment: filibuster_long_preflight_4090
+models: [phi4_mini]
+datasets: [proofwriter, hiddenbench]
+contexts: [full_history, sliding_window, recursive_summary]
+sample_limit: 1
+seeds: [42]
+debate: {max_rounds: 16, checkpoints: [0, 1, 2, 4, 8, 16]}
+generation: {response_profile: compact, max_new_tokens: 512, thinking: false}
+context_settings: {budget: 1024, full_budget: 15360, summary_max_tokens: 384, summary_update_interval: 4}
+information: {probe_rounds: [4, 8, 16], probe_max_tokens: 384}
+interventions: {actions: []}
+resources:
+  backend: transformers
+  report_label: "RTX 4090 · R16 실행 및 실제 컨텍스트 압축 확인"
+  available_gpus: [2, 3]
+  device_map: {"": "cuda:0"}
+  max_model_len: 16384
+  request_batch: 1
+analysis: {primary_rounds: [4, 8, 16]}
